@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unemployed | Discord Community 🎄</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Mountains+of+Christmas:wght@400;700&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --red: #dc2626; --red-light: #ef4444;
+            --green: #16a34a; --green-light: #22c55e;
+            --gold: #fbbf24; --gold-bright: #ffd700;
+            --dark: #0a0f14; --discord: #5865F2;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', 'Cairo', sans-serif;
+            background-color: var(--dark); color: #fff;
+            line-height: 1.7; overflow-x: hidden;
+        }
+
+        /* ============ SCROLL PROGRESS ============ */
+        .scroll-progress {
+            position: fixed; top: 0; left: 0;
+            height: 3px; width: 0%;
+            background: linear-gradient(90deg, var(--red), var(--gold-bright), var(--green));
+            z-index: 9999;
+            box-shadow: 0 0 12px var(--gold-bright);
+            transition: width 0.08s ease;
+            pointer-events: none;
+        }
+
+        /* ============ PRELOADER ============ */
+        #preloader {
+            position: fixed; inset: 0; background: var(--dark);
+            z-index: 9999; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .preloader-tree { font-size: 5rem; animation: treeBounce 1.2s ease-in-out infinite; filter: drop-shadow(0 0 25px rgba(255,215,0,0.5)); }
+        @keyframes treeBounce { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-15px) scale(1.08); } }
+        .preloader-text {
+            margin-top: 1.5rem; font-family: 'Mountains of Christmas', cursive; font-size: 2rem;
+            background: linear-gradient(90deg, var(--red), var(--gold-bright), var(--green));
+            background-size: 200% auto; -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; background-clip: text;
+            animation: shine 2s linear infinite;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        /* BACKGROUND */
+        .background {
+            position: fixed; inset: 0;
+            background: url('https://files.catbox.moe/fcu5x8.jpg') center/cover no-repeat;
+            filter: brightness(0.2) saturate(1.3) hue-rotate(-8deg);
+            z-index: -4; animation: slowZoom 30s ease-in-out infinite alternate;
+        }
+        @keyframes slowZoom { 0% { transform: scale(1); } 100% { transform: scale(1.12); } }
+        .background-overlay {
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(220,38,38,0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(34,197,94,0.12) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(255,215,0,0.05) 0%, transparent 60%);
+            z-index: -3;
+        }
+
+        /* CURSOR GLOW */
+        .cursor-glow {
+            position: fixed; width: 400px; height: 400px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,215,0,0.12) 0%, transparent 70%);
+            pointer-events: none; z-index: 3; transform: translate(-50%, -50%);
+        }
+
+        /* CHRISTMAS LIGHTS */
+        .christmas-lights {
+            position: fixed; top: 0; left: 0; width: 100%; height: 30px;
+            z-index: 101; display: flex; justify-content: space-around; pointer-events: none;
+        }
+        .christmas-lights .light {
+            width: 8px; height: 12px; border-radius: 50%; margin-top: 6px;
+            animation: lightBlink 1.5s ease-in-out infinite; box-shadow: 0 0 12px currentColor;
+        }
+        .christmas-lights .light:nth-child(4n+1) { background: var(--red-light); color: var(--red-light); }
+        .christmas-lights .light:nth-child(4n+2) { background: var(--gold-bright); color: var(--gold-bright); animation-delay: 0.4s; }
+        .christmas-lights .light:nth-child(4n+3) { background: var(--green-light); color: var(--green-light); animation-delay: 0.8s; }
+        .christmas-lights .light:nth-child(4n+4) { background: #60a5fa; color: #60a5fa; animation-delay: 1.2s; }
+        @keyframes lightBlink {
+            0%,100% { opacity: 1; box-shadow: 0 0 15px currentColor, 0 0 30px currentColor; }
+            50% { opacity: 0.4; box-shadow: 0 0 5px currentColor; }
+        }
+
+        /* SNOW */
+        .snow-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+        .snowflake {
+            position: absolute; top: -20px; color: #fff; opacity: 0.8;
+            animation: fall linear infinite; text-shadow: 0 0 8px rgba(255,255,255,0.8); user-select: none;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-20px) translateX(0) rotate(0); opacity: 0; }
+            10% { opacity: 0.9; } 90% { opacity: 0.7; }
+            100% { transform: translateY(105vh) translateX(var(--drift, 50px)) rotate(360deg); opacity: 0; }
+        }
+
+        /* NAV */
+        nav {
+            position: fixed; top: 30px; width: 100%; z-index: 100;
+            background: rgba(10,15,20,0.75); backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(255,215,0,0.1);
+            padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center;
+            transition: background 0.3s ease, padding 0.3s ease;
+        }
+        nav.scrolled { background: rgba(10,15,20,0.95); padding: 0.6rem 2rem; }
+        .nav-brand {
+            font-size: 1.5rem; font-weight: 900;
+            background: linear-gradient(135deg, var(--red-light) 0%, var(--gold-bright) 50%, var(--green-light) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            letter-spacing: -0.5px; display: flex; align-items: center; gap: 0.5rem; cursor: pointer;
+        }
+        .nav-brand .santa { font-size: 1.7rem; -webkit-text-fill-color: initial; animation: santaShake 3s ease-in-out infinite; }
+        @keyframes santaShake {
+            0%,90%,100% { transform: rotate(0); }
+            93% { transform: rotate(-10deg); }
+            96% { transform: rotate(10deg); }
+        }
+        .nav-links { display: flex; gap: 1.4rem; list-style: none; align-items: center; }
+        .nav-links a {
+            color: rgba(255,255,255,0.85); text-decoration: none;
+            font-weight: 600; font-size: 0.85rem; transition: color 0.3s ease; position: relative;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -6px; left: 0;
+            width: 0; height: 2px;
+            background: linear-gradient(90deg, var(--red-light), var(--gold-bright), var(--green-light));
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover { color: var(--gold-bright); }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-cta {
+            background: linear-gradient(135deg, var(--discord), #4752c4) !important;
+            color: #fff !important; padding: 0.5rem 1.1rem; border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(88,101,242,0.4);
+            transition: all 0.25s ease !important;
+        }
+        .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(88,101,242,0.65); }
+        .nav-cta::after { display: none !important; }
+        .mobile-menu-btn { display: none; background: none; border: none; color: var(--gold-bright); font-size: 1.6rem; cursor: pointer; }
+
+        /* DATE */
+        .date-display {
+            position: fixed; top: 100px; left: 20px; z-index: 99;
+            background: rgba(255,255,255,0.07); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,215,0,0.25);
+            padding: 0.55rem 1rem; border-radius: 12px;
+            font-size: 0.78rem; font-weight: 600; color: var(--gold-bright);
+            display: flex; flex-direction: column; gap: 2px; text-align: center; line-height: 1.4;
+        }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            padding: 8rem 2rem 4rem; position: relative; z-index: 2;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: linear-gradient(135deg, rgba(220,38,38,0.2), rgba(34,197,94,0.2));
+            border: 1px solid rgba(255,215,0,0.4); color: var(--gold-bright);
+            padding: 0.5rem 1.4rem; border-radius: 50px;
+            font-size: 0.85rem; font-weight: 700; margin-bottom: 1.5rem;
+            letter-spacing: 0.5px; animation: badgePulse 3s ease-in-out infinite;
+        }
+        @keyframes badgePulse {
+            0%,100% { box-shadow: 0 0 25px rgba(255,215,0,0.25); }
+            50% { box-shadow: 0 0 40px rgba(255,215,0,0.5); }
+        }
+        .hero h1 {
+            font-family: 'Mountains of Christmas', 'Cairo', cursive;
+            font-size: clamp(3rem, 9vw, 7rem); font-weight: 700;
+            line-height: 1; margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--red-light) 0%, #fff 25%, var(--gold-bright) 50%, #fff 75%, var(--green-light) 100%);
+            background-size: 200% auto; -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; background-clip: text;
+            animation: shine 5s linear infinite;
+            filter: drop-shadow(0 4px 25px rgba(255,215,0,0.4));
+        }
+        .hero-tagline {
+            font-size: clamp(1rem, 2vw, 1.3rem); color: rgba(255,255,255,0.85);
+            max-width: 720px; margin-bottom: 0.4rem;
+        }
+        .hero-tagline-ar {
+            font-family: 'Cairo', sans-serif; font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+            color: rgba(255,255,255,0.7); max-width: 700px;
+            margin-bottom: 2rem; direction: rtl;
+        }
+        .hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--red), #b91c1c);
+            color: #fff; padding: 0.95rem 2.4rem; border-radius: 14px;
+            font-weight: 800; font-size: 1rem; text-decoration: none;
+            transition: all 0.3s ease; box-shadow: 0 4px 25px rgba(220,38,38,0.45);
+            border: 2px solid rgba(255,215,0,0.3); cursor: pointer;
+            font-family: 'Poppins', 'Cairo', sans-serif;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            position: relative; overflow: hidden;
+        }
+        .btn-primary::before {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transition: left 0.6s ease;
+        }
+        .btn-primary:hover::before { left: 100%; }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 40px rgba(220,38,38,0.75);
+            border-color: var(--gold-bright);
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.06); color: #fff;
+            padding: 0.95rem 2.4rem; border-radius: 14px;
+            font-weight: 700; font-size: 1rem; text-decoration: none;
+            border: 1px solid rgba(34,197,94,0.4); backdrop-filter: blur(10px);
+            transition: all 0.3s ease; cursor: pointer;
+            font-family: 'Poppins', 'Cairo', sans-serif;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .btn-secondary:hover {
+            background: rgba(34,197,94,0.15); transform: translateY(-3px);
+            border-color: var(--green-light); box-shadow: 0 6px 25px rgba(34,197,94,0.3);
+        }
+        .invite-card {
+            margin-top: 2.5rem; background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px); border: 1px solid rgba(255,215,0,0.2);
+            padding: 0.9rem 1.6rem; border-radius: 16px;
+            display: inline-flex; align-items: center; gap: 0.8rem;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .invite-card:hover {
+            background: rgba(255,215,0,0.1); border-color: rgba(255,215,0,0.5);
+            transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,215,0,0.15);
+        }
+        .invite-card .copy-icon {
+            width: 34px; height: 34px; background: rgba(255,215,0,0.15);
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; color: var(--gold-bright);
+        }
+        .invite-card .label { font-size: 0.72rem; color: rgba(255,255,255,0.55); display: block; line-height: 1.2; }
+        .invite-card .link { font-size: 1rem; font-weight: 800; color: var(--gold-bright); direction: ltr; }
+
+        /* COUNTDOWN */
+        .countdown {
+            margin-top: 2.5rem; display: flex; gap: 0.8rem;
+            flex-wrap: wrap; justify-content: center;
+        }
+        .countdown-item {
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,215,0,0.2);
+            border-radius: 14px; padding: 0.8rem 1.2rem;
+            min-width: 78px; text-align: center; transition: all 0.3s ease;
+        }
+        .countdown-item:hover { border-color: var(--gold-bright); transform: translateY(-3px); }
+        .countdown-value {
+            font-size: 1.8rem; font-weight: 900; color: var(--gold-bright);
+            line-height: 1; font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 15px rgba(255,215,0,0.4);
+        }
+        .countdown-label {
+            font-size: 0.68rem; color: rgba(255,255,255,0.6);
+            text-transform: uppercase; letter-spacing: 1px;
+            margin-top: 0.3rem; font-family: 'Cairo', sans-serif;
+        }
+        .countdown-title {
+            font-family: 'Cairo', sans-serif; font-size: 0.85rem;
+            color: rgba(255,255,255,0.65); margin-top: 1rem;
+            text-align: center; width: 100%;
+        }
+
+        /* SECTIONS */
+        section { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; position: relative; z-index: 2; }
+        .section-title {
+            text-align: center; font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 900; margin-bottom: 0.3rem;
+            background: linear-gradient(135deg, var(--red-light), var(--gold-bright) 50%, var(--green-light));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .section-title-ar {
+            font-family: 'Cairo', sans-serif; text-align: center;
+            font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 900;
+            margin-bottom: 0.5rem; color: var(--gold-bright); direction: rtl;
+        }
+        .section-subtitle { text-align: center; color: rgba(255,255,255,0.65); font-size: 0.98rem; margin-bottom: 0.2rem; }
+        .section-subtitle-ar { font-family: 'Cairo', sans-serif; text-align: center; color: rgba(255,255,255,0.5); font-size: 0.9rem; margin-bottom: 3rem; direction: rtl; }
+        .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* FEATURES */
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.4rem; }
+        .feature-card {
+            background: rgba(255,255,255,0.04); backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px; padding: 1.8rem;
+            transition: all 0.35s ease; position: relative; overflow: hidden;
+        }
+        .feature-card::before {
+            content: ''; position: absolute; top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--red), var(--gold-bright), var(--green));
+            transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease;
+        }
+        .feature-card:hover::before { transform: scaleX(1); }
+        .feature-card:hover {
+            transform: translateY(-6px); border-color: rgba(255,215,0,0.4);
+            background: rgba(255,215,0,0.05); box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+        .feature-icon { font-size: 2.2rem; margin-bottom: 0.8rem; display: block; filter: drop-shadow(0 0 12px rgba(255,215,0,0.3)); }
+        .feature-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.2rem; color: #fff; }
+        .feature-card .ar-title {
+            font-family: 'Cairo', sans-serif; font-size: 0.95rem;
+            font-weight: 700; color: var(--gold-bright);
+            margin-bottom: 0.6rem; direction: rtl;
+        }
+        .feature-card p { font-size: 0.88rem; color: rgba(255,255,255,0.7); line-height: 1.7; }
+        .feature-card p.ar { font-family: 'Cairo', sans-serif; font-size: 0.85rem; color: rgba(255,255,255,0.55); margin-top: 0.4rem; direction: rtl; }
+
+        /* WHY JOIN */
+        .why-join { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.4rem; }
+        .why-card {
+            background: linear-gradient(135deg, rgba(220,38,38,0.10), rgba(34,197,94,0.08));
+            backdrop-filter: blur(16px); border: 1px solid rgba(255,215,0,0.15);
+            border-radius: 20px; padding: 1.8rem; text-align: center;
+            transition: all 0.3s ease; position: relative;
+        }
+        .why-card:hover { transform: scale(1.03) translateY(-4px); border-color: rgba(255,215,0,0.4); }
+        .why-card .number {
+            font-size: 2.3rem; font-weight: 900;
+            background: linear-gradient(135deg, var(--red-light), var(--gold-bright), var(--green-light));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; display: block; margin-bottom: 0.4rem;
+        }
+        .why-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 0.2rem; }
+        .why-card .ar-title { font-family: 'Cairo', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--gold-bright); margin-bottom: 0.5rem; direction: rtl; }
+        .why-card p { font-size: 0.83rem; color: rgba(255,255,255,0.65); }
+        .why-card p.ar { font-family: 'Cairo', sans-serif; font-size: 0.82rem; color: rgba(255,255,255,0.55); margin-top: 0.4rem; direction: rtl; }
+
+        /* ============ RULES ============ */
+        .rules-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; }
+        .rule-card {
+            background: rgba(255,255,255,0.04); backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-left: 4px solid var(--gold-bright);
+            border-radius: 16px; padding: 1.5rem 1.5rem 1.5rem 1.8rem;
+            transition: all 0.3s ease; position: relative;
+        }
+        .rule-card:hover {
+            transform: translateX(-5px);
+            border-left-color: var(--red-light);
+            background: rgba(255,215,0,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .rule-card .rule-num {
+            position: absolute; top: 1rem; right: 1.2rem;
+            font-size: 2.2rem; font-weight: 900;
+            color: rgba(255,215,0,0.15);
+            line-height: 1;
+        }
+        .rule-card .rule-icon { font-size: 1.8rem; margin-bottom: 0.5rem; display: block; }
+        .rule-card h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 0.2rem; color: #fff; }
+        .rule-card .ar-title { font-family: 'Cairo', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--gold-bright); margin-bottom: 0.6rem; direction: rtl; }
+        .rule-card p { font-size: 0.85rem; color: rgba(255,255,255,0.7); line-height: 1.7; }
+        .rule-card p.ar { font-family: 'Cairo', sans-serif; font-size: 0.83rem; color: rgba(255,255,255,0.55); margin-top: 0.3rem; direction: rtl; }
+
+        /* TEAM */
+        .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.4rem; }
+        .team-card {
+            background: rgba(255,255,255,0.04); backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px; padding: 1.8rem 1rem; text-align: center;
+            transition: all 0.3s ease; position: relative; overflow: hidden;
+        }
+        .team-card::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(220,38,38,0.15), rgba(34,197,94,0.1));
+            opacity: 0; transition: opacity 0.3s ease; z-index: -1;
+        }
+        .team-card:hover::after { opacity: 1; }
+        .team-card:hover { transform: translateY(-6px); border-color: var(--gold-bright); }
+        .team-avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center;
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, rgba(220,38,38,0.3), rgba(255,215,0,0.3), rgba(34,197,94,0.3));
+            border: 2px solid rgba(255,215,0,0.4);
+            box-shadow: 0 0 25px rgba(255,215,0,0.2);
+        }
+        .team-card h4 { font-size: 1rem; font-weight: 800; margin-bottom: 0.15rem; color: #fff; }
+        .team-role { font-size: 0.78rem; color: var(--gold-bright); font-weight: 600; margin-bottom: 0.15rem; }
+        .team-role-ar { font-family: 'Cairo', sans-serif; font-size: 0.75rem; color: rgba(255,255,255,0.5); direction: rtl; }
+
+        /* ============ TESTIMONIALS ============ */
+        .testimonials-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.4rem;
+        }
+        .testimonial-card {
+            background: linear-gradient(135deg, rgba(88,101,242,0.08), rgba(255,215,0,0.05));
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px; padding: 1.8rem;
+            position: relative; transition: all 0.3s ease;
+        }
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,215,0,0.35);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+        .testimonial-card .quote-mark {
+            position: absolute; top: 0.5rem; right: 1.2rem;
+            font-size: 4rem; color: rgba(255,215,0,0.15);
+            font-family: Georgia, serif; line-height: 1;
+        }
+        .testimonial-card p { font-size: 0.9rem; color: rgba(255,255,255,0.8); line-height: 1.7; font-style: italic; margin-bottom: 0.4rem; }
+        .testimonial-card p.ar { font-family: 'Cairo', sans-serif; font-size: 0.87rem; color: rgba(255,255,255,0.6); font-style: normal; direction: rtl; margin-bottom: 1rem; }
+        .testimonial-author {
+            display: flex; align-items: center; gap: 0.8rem;
+            padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .author-avatar {
+            width: 45px; height: 45px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, rgba(220,38,38,0.3), rgba(255,215,0,0.3));
+            border: 2px solid rgba(255,215,0,0.3);
+        }
+        .author-info h4 { font-size: 0.9rem; font-weight: 700; color: #fff; margin-bottom: 0.1rem; }
+        .author-info span { font-size: 0.72rem; color: rgba(255,255,255,0.5); }
+        .stars { color: var(--gold-bright); font-size: 0.85rem; letter-spacing: 1px; margin-bottom: 0.3rem; }
+
+        /* ============ ANNOUNCEMENTS ============ */
+        .announcements-list {
+            display: flex; flex-direction: column; gap: 1.2rem;
+            max-width: 900px; margin: 0 auto;
+        }
+        .announcement-card {
+            background: rgba(255,255,255,0.04); backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px; padding: 1.6rem;
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--red-light);
+            position: relative;
+        }
+        .announcement-card:hover {
+            border-left-color: var(--gold-bright);
+            background: rgba(255,215,0,0.04);
+            transform: translateX(-4px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .announcement-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 0.8rem; flex-wrap: wrap; gap: 0.5rem;
+        }
+        .announcement-date {
+            font-size: 0.78rem; color: var(--gold-bright);
+            font-weight: 700; font-family: 'Cairo', sans-serif;
+            background: rgba(255,215,0,0.1);
+            padding: 0.25rem 0.8rem; border-radius: 50px;
+            border: 1px solid rgba(255,215,0,0.2);
+        }
+        .announcement-tag {
+            font-size: 0.72rem; color: #fff;
+            padding: 0.2rem 0.7rem; border-radius: 50px;
+            font-weight: 700;
+        }
+        .tag-new { background: var(--red); }
+        .tag-event { background: var(--green); }
+        .tag-update { background: var(--discord); }
+        .announcement-card h3 { font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem; }
+        .announcement-card .ar-title { font-family: 'Cairo', sans-serif; font-size: 0.95rem; font-weight: 700; color: var(--gold-bright); margin-bottom: 0.6rem; direction: rtl; }
+        .announcement-card p { font-size: 0.87rem; color: rgba(255,255,255,0.7); line-height: 1.7; }
+        .announcement-card p.ar { font-family: 'Cairo', sans-serif; font-size: 0.85rem; color: rgba(255,255,255,0.55); margin-top: 0.4rem; direction: rtl; }
+
+        /* MUSIC PLAYLIST */
+        .music-section { text-align: center; }
+        .playlist-tabs {
+            display: flex; justify-content: center; gap: 0.6rem;
+            margin-bottom: 1.5rem; flex-wrap: wrap;
+        }
+        .playlist-tab {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,215,0,0.25);
+            color: rgba(255,255,255,0.8);
+            padding: 0.6rem 1.3rem;
+            border-radius: 50px;
+            font-family: 'Poppins', 'Cairo', sans-serif;
+            font-weight: 700; font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .playlist-tab:hover {
+            background: rgba(255,215,0,0.12);
+            border-color: var(--gold-bright);
+            color: var(--gold-bright);
+        }
+        .playlist-tab.active {
+            background: linear-gradient(135deg, var(--red), var(--gold-bright));
+            color: #fff;
+            border-color: var(--gold-bright);
+            box-shadow: 0 4px 20px rgba(255,215,0,0.35);
+        }
+        .music-embed-wrap { max-width: 800px; margin: 0 auto; position: relative; }
+        .music-embed {
+            border-radius: 20px; overflow: hidden;
+            border: 2px solid rgba(255,215,0,0.3);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(255,215,0,0.15);
+            transition: all 0.4s ease;
+        }
+        .music-embed:hover {
+            border-color: var(--gold-bright);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 60px rgba(255,215,0,0.35);
+        }
+        .music-embed iframe { width: 100%; aspect-ratio: 16 / 9; display: block; }
+        .music-note { margin-top: 1rem; font-size: 0.85rem; color: rgba(255,255,255,0.55); }
+        .music-note-ar { font-family: 'Cairo', sans-serif; margin-top: 0.2rem; font-size: 0.82rem; color: rgba(255,255,255,0.4); direction: rtl; }
+
+        /* FAQ */
+        .faq-list { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.8rem; }
+        .faq-item {
+            background: rgba(255,255,255,0.04); backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px; overflow: hidden; transition: border-color 0.3s ease;
+        }
+        .faq-item.open { border-color: rgba(255,215,0,0.4); }
+        .faq-question {
+            padding: 1.2rem 1.5rem; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 1rem; font-weight: 700; font-size: 0.98rem;
+            transition: background 0.3s ease; background: transparent;
+            border: none; color: #fff; width: 100%; text-align: left;
+            font-family: 'Poppins', 'Cairo', sans-serif;
+        }
+        .faq-question:hover { background: rgba(255,215,0,0.05); }
+        .faq-question .q-text { display: flex; align-items: center; gap: 0.7rem; }
+        .faq-question .q-arrow { color: var(--gold-bright); transition: transform 0.3s ease; font-size: 1.2rem; flex-shrink: 0; }
+        .faq-item.open .q-arrow { transform: rotate(180deg); }
+        .faq-answer {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+            padding: 0 1.5rem; color: rgba(255,255,255,0.7);
+            font-size: 0.9rem; line-height: 1.7;
+        }
+        .faq-item.open .faq-answer { max-height: 400px; padding: 0 1.5rem 1.3rem; }
+
+        /* JOIN CTA */
+        .join-cta {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(220,38,38,0.18), rgba(34,197,94,0.12));
+            border: 2px solid rgba(255,215,0,0.3);
+            border-radius: 28px; padding: 3.5rem 2rem;
+            margin: 2rem auto; max-width: 900px;
+            position: relative; overflow: hidden;
+            box-shadow: 0 0 60px rgba(255,215,0,0.12);
+        }
+        .join-cta::before, .join-cta::after {
+            content: '❄️'; position: absolute; font-size: 1.8rem;
+            opacity: 0.5; animation: floatSnow 6s ease-in-out infinite;
+        }
+        .join-cta::before { top: 20px; left: 25px; }
+        .join-cta::after { bottom: 20px; right: 25px; animation-delay: 3s; }
+        @keyframes floatSnow {
+            0%,100% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(-15px) rotate(20deg); }
+        }
+        .join-cta h2 {
+            font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 900;
+            margin-bottom: 0.3rem;
+            background: linear-gradient(135deg, #fff, var(--gold-bright));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .join-cta .ar-heading {
+            font-family: 'Cairo', sans-serif; font-size: clamp(1.2rem, 3vw, 1.7rem);
+            font-weight: 900; color: var(--gold-bright); margin-bottom: 1rem; direction: rtl;
+        }
+        .join-cta p { color: rgba(255,255,255,0.75); margin-bottom: 0.3rem; font-size: 0.98rem; }
+        .join-cta p.ar { font-family: 'Cairo', sans-serif; color: rgba(255,255,255,0.6); margin-bottom: 2rem; font-size: 0.92rem; direction: rtl; }
+
+        /* FOOTER */
+        footer {
+            text-align: center; padding: 3rem 2rem 2rem;
+            border-top: 1px solid rgba(255,215,0,0.15);
+            color: rgba(255,255,255,0.5); font-size: 0.85rem;
+            position: relative; z-index: 2;
+        }
+        footer .brand { font-weight: 800; color: var(--gold-bright); }
+        .footer-links { display: flex; justify-content: center; gap: 1.5rem; margin: 1.2rem 0; flex-wrap: wrap; }
+        .footer-links a { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.85rem; transition: color 0.3s ease; }
+        .footer-links a:hover { color: var(--gold-bright); }
+        .christmas-line {
+            margin-top: 1.2rem; font-family: 'Mountains of Christmas', cursive;
+            font-size: 1.4rem; color: var(--gold-bright); letter-spacing: 1px;
+        }
+
+        /* SHARE BUTTONS */
+        .share-buttons {
+            display: flex; justify-content: center; gap: 0.7rem;
+            margin: 1.5rem 0; flex-wrap: wrap;
+        }
+        .share-btn {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,215,0,0.25);
+            color: rgba(255,255,255,0.85);
+            padding: 0.55rem 1.1rem;
+            border-radius: 12px;
+            font-family: 'Poppins', 'Cairo', sans-serif;
+            font-weight: 700; font-size: 0.82rem;
+            cursor: pointer; transition: all 0.3s ease;
+            display: inline-flex; align-items: center; gap: 0.4rem;
+        }
+        .share-btn:hover {
+            background: rgba(255,215,0,0.12);
+            border-color: var(--gold-bright);
+            color: var(--gold-bright);
+            transform: translateY(-2px);
+        }
+
+        /* BACK TO TOP */
+        .back-to-top {
+            position: fixed; bottom: 100px; right: 30px;
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, var(--red), var(--green));
+            border: 2px solid rgba(255,215,0,0.4); border-radius: 50%;
+            color: #fff; font-size: 1.3rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 150; opacity: 0; visibility: hidden;
+            transform: translateY(20px); transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(220,38,38,0.4);
+        }
+        .back-to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .back-to-top:hover {
+            transform: translateY(-5px) scale(1.08);
+            box-shadow: 0 10px 30px rgba(220,38,38,0.6);
+        }
+
+        /* FLOATING GIFT BOX */
+        .gift-box {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 60px; height: 60px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--red), var(--gold-bright));
+            border: 2px solid var(--gold-bright);
+            font-size: 2rem; cursor: pointer;
+            z-index: 150;
+            box-shadow: 0 0 25px rgba(255,215,0,0.4), 0 6px 20px rgba(0,0,0,0.3);
+            animation: giftBounce 2s ease-in-out infinite;
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.2s ease;
+        }
+        .gift-box:hover {
+            transform: scale(1.1) rotate(-5deg);
+            box-shadow: 0 0 40px rgba(255,215,0,0.6);
+        }
+        .gift-box:active { transform: scale(0.95); }
+        @keyframes giftBounce {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed; bottom: 30px; left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(255,215,0,0.15); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,215,0,0.5);
+            color: var(--gold-bright); padding: 0.8rem 1.8rem;
+            border-radius: 14px; font-weight: 700; font-size: 0.92rem;
+            z-index: 200; opacity: 0;
+            transition: all 0.4s ease; pointer-events: none;
+            box-shadow: 0 8px 30px rgba(255,215,0,0.2);
+            max-width: 90vw;
+            text-align: center;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .nav-links.open {
+                display: flex; flex-direction: column;
+                position: absolute; top: 100%; right: 0;
+                background: rgba(10,15,20,0.98); width: 220px;
+                padding: 1rem; border-radius: 0 0 16px 16px;
+                gap: 1rem; border: 1px solid rgba(255,215,0,0.2); border-top: none;
+            }
+        }
+        @media (max-width: 768px) {
+            nav { padding: 0.8rem 1rem; top: 25px; }
+            .nav-brand { font-size: 1.15rem; }
+            .nav-brand .santa { font-size: 1.3rem; }
+            .date-display { top: 78px; left: 10px; font-size: 0.66rem; padding: 0.35rem 0.7rem; }
+            .hero { padding: 7rem 1rem 3rem; }
+            .hero h1 { font-size: clamp(2.5rem, 12vw, 4rem); }
+            section { padding: 3rem 1rem; }
+            .countdown { gap: 0.5rem; }
+            .countdown-item { padding: 0.6rem 0.9rem; min-width: 65px; }
+            .countdown-value { font-size: 1.4rem; }
+            .back-to-top { bottom: 100px; right: 20px; width: 44px; height: 44px; font-size: 1.1rem; }
+            .gift-box { bottom: 30px; right: 20px; width: 52px; height: 52px; font-size: 1.6rem; }
+            .invite-card { padding: 0.7rem 1.2rem; }
+            .christmas-lights { height: 25px; }
+            .christmas-lights .light { width: 6px; height: 10px; }
+            .playlist-tab { font-size: 0.75rem; padding: 0.5rem 1rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SCROLL PROGRESS -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- PRELOADER -->
+    <div id="preloader">
+        <div class="preloader-tree">🎄</div>
+        <div class="preloader-text">Unemployed</div>
+    </div>
+
+    <!-- BACKGROUND -->
+    <div class="background"></div>
+    <div class="background-overlay"></div>
+
+    <!-- CURSOR GLOW -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- CHRISTMAS LIGHTS -->
+    <div class="christmas-lights">
+        <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+        <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+        <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+        <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+        <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+        <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+        <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+        <div class="light"></div><div class="light"></div>
+    </div>
+
+    <!-- SNOW -->
+    <div class="snow-layer" id="snowLayer"></div>
+
+    <!-- DATE DISPLAY -->
+    <div class="date-display" id="dateDisplay">
+        <span id="dateEn">Loading...</span>
+        <span id="dateAr">جاري التحميل...</span>
+    </div>
+
+    <!-- NAV -->
+    <nav id="mainNav">
+        <div class="nav-brand" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+            <span class="santa">🎅</span>
+            UNEMPLOYED
+        </div>
+        <button class="mobile-menu-btn" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#rules">Rules</a></li>
+            <li><a href="#team">Team</a></li>
+            <li><a href="#announcements">News</a></li>
+            <li><a href="#music">Music</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="https://discord.gg/yJnS3hxrdC" target="_blank" class="nav-cta">Join</a></li>
+        </ul>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <span class="hero-badge">🎄 Merry Christmas • عيد ميلاد مجيد 🎁</span>
+        <h1>Unemployed</h1>
+        <p class="hero-tagline">
+            A vibrant community, daily events, and a place for everyone. Join our family this Christmas and start an unforgettable journey on Discord.
+        </p>
+        <p class="hero-tagline-ar">
+            مجتمع عربي نابض بالحياة، فعاليات يومية، ومساحات لكل الأذواق. انضم إلى عائلتنا هذا الكريسماس وابدأ تجربة لا تُنسى على ديسكورد.
+        </p>
+        <div class="hero-buttons">
+            <a href="https://discord.gg/yJnS3hxrdC" target="_blank" class="btn-primary" onclick="fireConfetti()">
+                <span>🎁</span> Join the Server • انضم للسيرفر
+            </a>
+            <a href="#features" class="btn-secondary">✨ Discover More • اكتشف المزيد</a>
+        </div>
+        <div class="invite-card" onclick="copyInvite()">
+            <div class="copy-icon">📋</div>
+            <div>
+                <span class="label">Invite Link • رابط الدعوة</span>
+                <span class="link">discord.gg/yJnS3hxrdC</span>
+            </div>
+        </div>
+
+        <!-- COUNTDOWN TO NEW YEAR 2027 -->
+        <div class="countdown" id="countdown">
+            <div class="countdown-item">
+                <div class="countdown-value" id="cd-days">00</div>
+                <div class="countdown-label">Days • أيام</div>
+            </div>
+            <div class="countdown-item">
+                <div class="countdown-value" id="cd-hours">00</div>
+                <div class="countdown-label">Hours • ساعات</div>
+            </div>
+            <div class="countdown-item">
+                <div class="countdown-value" id="cd-mins">00</div>
+                <div class="countdown-label">Mins • دقائق</div>
+            </div>
+            <div class="countdown-item">
+                <div class="countdown-value" id="cd-secs">00</div>
+                <div class="countdown-label">Secs • ثواني</div>
+            </div>
+            <div class="countdown-title" id="cdTitle">🎆 Countdown to New Year 2027 • العد التنازلي لسنة 2027 🎉</div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+        <h2 class="section-title reveal">Our Features</h2>
+        <h2 class="section-title-ar reveal">مميزاتنا</h2>
+        <p class="section-subtitle reveal">Everything that makes our server your favorite destination on Discord</p>
+        <p class="section-subtitle-ar reveal">كل ما يجعل سيرفرنا وجهتك المفضلة على ديسكورد</p>
+        <div class="features-grid">
+            <div class="feature-card reveal">
+                <span class="feature-icon">🎙️</span>
+                <h3>Active Voice Chats</h3>
+                <div class="ar-title">رومات صوتية نشطة</div>
+                <p>Voice chats open 24/7, hangout sessions, and group games that bring members together daily.</p>
+                <p class="ar">رومات صوتية مفتوحة على مدار الساعة، جلسات سوالف، وألعاب جماعية تجمع الأعضاء يومياً.</p>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">🎉</span>
+                <h3>Events & Giveaways</h3>
+                <div class="ar-title">فعاليات ومسابقات</div>
+                <p>Regular giveaways with real prizes, seasonal events, and fun challenges for everyone.</p>
+                <p class="ar">مسابقات دورية بجوائز حقيقية، فعاليات موسمية، وتحديات ترفيهية تناسب الجميع.</p>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">🛡️</span>
+                <h3>Fair & Strict Moderation</h3>
+                <div class="ar-title">إدارة عادلة وصارمة</div>
+                <p>A professional staff team that keeps the server clean and safe, with clear and fair rules.</p>
+                <p class="ar">طاقم إداري محترف يضمن بيئة نظيفة وآمنة للجميع، مع تطبيق واضح للقوانين.</p>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">🤝</span>
+                <h3>Friendly Community</h3>
+                <div class="ar-title">مجتمع ودّي ومحترم</div>
+                <p>Engaged members and a true brotherhood vibe. You will build friendships that last beyond Discord.</p>
+                <p class="ar">أعضاء متفاعلون وروح أخوية حقيقية. ستكوّن صداقات تدوم حتى خارج ديسكورد.</p>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">🎨</span>
+                <h3>Clean Design & Order</h3>
+                <div class="ar-title">تصميم وتنظيم أنيق</div>
+                <p>Organized channels, custom emojis and roles, and a smooth, comfortable user experience.</p>
+                <p class="ar">رومات مرتبة، رموز وأدوار مميزة، وتجربة استخدام مريحة تجعل التنقل سهلاً وممتعاً.</p>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">💎</span>
+                <h3>Exclusive Perks</h3>
+                <div class="ar-title">مزايا حصرية للأعضاء</div>
+                <p>Special roles, hidden channels, and priority access to events for active community members.</p>
+                <p class="ar">أدوار خاصة، رومات مخفية، وأولوية في الفعاليات لمن يشارك بفعالية في المجتمع.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY US -->
+    <section id="why-us">
+        <h2 class="section-title reveal">Why Join Us?</h2>
+        <h2 class="section-title-ar reveal">لماذا تنضم إلينا؟</h2>
+        <p class="section-subtitle reveal">Because we don't just offer a server… we offer a family</p>
+        <p class="section-subtitle-ar reveal">لأننا لا نقدم مجرد سيرفر… بل عائلة</p>
+        <div class="why-join">
+            <div class="why-card reveal">
+                <span class="number">01</span>
+                <h3>Living Community</h3>
+                <div class="ar-title">مجتمع حي</div>
+                <p>Active members around the clock, fun discussions, and quick support from our staff.</p>
+                <p class="ar">أعضاء نشطون على مدار الساعة، نقاشات ممتعة، ودعم سريع من الطاقم الإداري.</p>
+            </div>
+            <div class="why-card reveal">
+                <span class="number">02</span>
+                <h3>Endless Events</h3>
+                <div class="ar-title">فعاليات مستمرة</div>
+                <p>No time for boredom! Our events and giveaways make every day different and exciting.</p>
+                <p class="ar">لا وقت للملل! فعالياتنا ومسابقاتنا تجعل كل يوم مختلفاً ومليئاً بالإثارة.</p>
+            </div>
+            <div class="why-card reveal">
+                <span class="number">03</span>
+                <h3>Safe Environment</h3>
+                <div class="ar-title">بيئة آمنة</div>
+                <p>No bullying, no spam, no drama. Clear rules and firm moderation protect your experience.</p>
+                <p class="ar">لا تنمر، لا إزعاج، لا سبام. قوانين واضحة وإدارة حازمة تحمي تجربتك.</p>
+            </div>
+            <div class="why-card reveal">
+                <span class="number">04</span>
+                <h3>Something for Everyone</h3>
+                <div class="ar-title">لكل الأذواق</div>
+                <p>Gaming, development, art, chill chats… your place exists here no matter your interests.</p>
+                <p class="ar">رومات للألعاب، للتطوير، للفن، للسوالف… مكانك موجود هنا مهما كان اهتمامك.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- RULES -->
+    <section id="rules">
+        <h2 class="section-title reveal">Server Rules</h2>
+        <h2 class="section-title-ar reveal">قوانين السيرفر</h2>
+        <p class="section-subtitle reveal">Simple rules that keep our community safe, friendly, and fun for everyone</p>
+        <p class="section-subtitle-ar reveal">قوانين بسيطة تحافظ على أمان وودية المجتمع للجميع</p>
+        <div class="rules-list">
+            <div class="rule-card reveal">
+                <span class="rule-num">01</span>
+                <span class="rule-icon">🤝</span>
+                <h3>Respect Everyone</h3>
+                <div class="ar-title">احترم الجميع</div>
+                <p>Treat all members with kindness. No insults, harassment, or discrimination of any kind.</p>
+                <p class="ar">عامل جميع الأعضاء بلطف. لا سب، لا تنمر، ولا تمييز من أي نوع.</p>
+            </div>
+            <div class="rule-card reveal">
+                <span class="rule-num">02</span>
+                <span class="rule-icon">🚫</span>
+                <h3>No Spam or Advertising</h3>
+                <div class="ar-title">ممنوع السبام والإعلانات</div>
+                <p>Do not spam messages, emojis, or advertise other servers without permission.</p>
+                <p class="ar">لا ترسل رسائل متكررة أو إيموجيات بكثرة، ولا تعلن عن سيرفرات أخرى بدون إذن.</p>
+            </div>
+            <div class="rule-card reveal">
+                <span class="rule-num">03</span>
+                <span class="rule-icon">🔞</span>
+                <h3>Keep It Safe</h3>
+                <div class="ar-title">حافظ على الأمان</div>
+                <p>No NSFW content, gore, or anything harmful. This is a family-friendly space.</p>
+                <p class="ar">ممنوع المحتوى غير اللائق، العنيف، أو المؤذي. هذه مساحة عائلية آمنة.</p>
+            </div>
+            <div class="rule-card reveal">
+                <span class="rule-num">04</span>
+                <span class="rule-icon">📜</span>
+                <h3>Follow Discord ToS</h3>
+                <div class="ar-title">اتبع شروط ديسكورد</div>
+                <p>All Discord Terms of Service and Community Guidelines must be respected at all times.</p>
+                <p class="ar">يجب احترام شروط خدمة ديسكورد وإرشادات المجتمع في جمي
